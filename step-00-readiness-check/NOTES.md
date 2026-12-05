@@ -27,6 +27,6 @@ I used PowerShell and Codex in my local clone. The table records the checks Code
 
 ## Reflection
 
-- **Learned** — I learned to check the push URL for `origin` so I know my changes will go to my own fork.
-- **Hard** — Wrangler wasn’t on `PATH`. I approved the `npx` download, and Codex verified version `4.170.0` in PowerShell.
-- **Next on my own** — I’ll follow the [Step 01 guide](../step-01-hello-world/README.md) to learn how to list and call MCP tools locally with the Inspector.
+It was my first time forking a repo, never done it before
+Nothing was hard
+I dont know how the workflow of connecting an mcp works so i will explore that
