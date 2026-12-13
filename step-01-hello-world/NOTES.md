@@ -22,7 +22,9 @@ Wrangler deployed `learn-mcp-step-01` to the **Panaversity MCP Bootcamp** Cloudf
 
 Public HTTPS verification passed. `tools/list` returned `greet` and `get_time`, and both tool calls returned the expected results.
 
-ChatGPT passed the `greet` check using the private **Stockroom MCP** plugin. With the sample name `Stockroom`, the chat showed the greeting activity and returned `Hello, Stockroom! Welcome to Stockroom.` The screenshot is in `chatgpt.png`. The Claude check is pending.
+ChatGPT passed the `greet` check using the private **Stockroom MCP** plugin. With the sample name `Stockroom`, the chat showed the greeting activity and returned `Hello, Stockroom! Welcome to Stockroom.` The screenshot is in `chatgpt.png`.
+
+Claude passed both checks on 13 December 2026: it called `greet` and `get_time` (Asia/Karachi). The screenshot is in `claude.png`.
 
 ## Reflection
 
