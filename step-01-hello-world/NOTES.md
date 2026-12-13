@@ -28,4 +28,8 @@ Claude passed both checks on 13 December 2026: it called `greet` and `get_time` 
 
 ## Reflection
 
-It was my first time making an mcp server, nothing was hard since i have already connected many plugins through mcp in claude and codex so testing went smooth for the greeting phase&#x20;
+I learned nothing new in this step. It was my first time making an MCP server, but I had already connected many plugins through MCP in Claude and Codex.
+
+Nothing was hard: testing the greeting went smoothly.
+
+Next I want to learn how to decide what goes into an MCP tool.
