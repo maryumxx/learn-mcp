@@ -70,7 +70,8 @@ erDiagram
 - The Worker `learn-mcp-step-05` is deployed to the Panaversity MCP Bootcamp account. The separate `learn-mcp-step-05-auth` D1 database has both auth migrations. The stable `step-05` Neon branch has all four sales migrations and a read-only Worker role. Cloudflare stores the application and auth credentials as Worker secrets.
 - The public HTTPS endpoint rejected a request without a token and completed OAuth for two fictional users. All three sales tools worked after sign-in. The seeded company saw 48 orders and PKR 572,730.00 in revenue. The unseeded company saw zero orders. A second seed run left the totals unchanged.
 - The learner signed in to **Stockroom Sales** in ChatGPT. After the fictional sales were seeded into their personal company, they confirmed the plugin returned the expected totals of 48 orders, 715 units, and PKR 572,730.00 in revenue.
-- The Claude client check and screenshots are pending.
+- The Claude check passed on 14 December 2026: the `step 5` connector explained the five tables ([schema](claude-schema.png)) and showed monthly revenue for 2026 totalling PKR 572,730 ([chart](claude.png)).
+- ChatGPT explained the same design ([schema](chatgpt-schema.png)) and showed the same monthly revenue and total ([chart](chatgpt.png)).
 
 ## Release notes before deployment
 
