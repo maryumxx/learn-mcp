@@ -1,0 +1,14 @@
+[
+  { "tenant": "shared", "question": "Can a first-time customer get a 12 percent discount?", "expected": { "documentId": "sales-policy", "line": 2 } },
+  { "tenant": "shared", "question": "May a buyer return unopened stock?", "expected": { "documentId": "sales-policy", "line": 3 } },
+  { "tenant": "shared", "question": "How many days to pay a credit invoice?", "expected": { "documentId": "sales-policy", "line": 4 } },
+  { "tenant": "shared", "question": "When does normal delivery arrive?", "expected": { "documentId": "sales-policy", "line": 5 } },
+  { "tenant": "shared", "question": "What proof does a warranty replacement need?", "expected": { "documentId": "sales-policy", "line": 6 } },
+  { "tenant": "shared", "question": "How do I book annual leave?", "expected": "abstain" },
+  { "tenant": "enterprise", "question": "What discount is allowed on the first purchase?", "expected": { "documentId": "sales-policy", "line": 2 } },
+  { "tenant": "enterprise", "question": "Do unopened returns need a reference number?", "expected": { "documentId": "sales-policy", "line": 3 } },
+  { "tenant": "enterprise", "question": "Who can extend the payment terms on an invoice?", "expected": { "documentId": "sales-policy", "line": 4 } },
+  { "tenant": "enterprise", "question": "What should I check before dispatching a truck?", "expected": { "documentId": "sales-policy", "line": 5 } },
+  { "tenant": "enterprise", "question": "What documents do I need for a defective goods replacement?", "expected": { "documentId": "sales-policy", "line": 6 } },
+  { "tenant": "enterprise", "question": "Can I enroll in a staff fitness program?", "expected": "abstain" }
+]

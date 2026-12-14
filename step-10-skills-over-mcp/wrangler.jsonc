@@ -1,0 +1,46 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-10",
+	"account_id": "2d513eefc551619e977c680293d0dca9",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-08",
+	"workers_dev": true,
+	"build": { "command": "npm run build:widgets" },
+	"rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-10.maryumxx-mcp-bootcamp.workers.dev"
+	},
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-10-auth",
+			"database_id": "00000000-0000-0000-0000-000000000000"
+		}
+	],
+	"kv_namespaces": [{ "binding": "TENANT_SETTINGS", "id": "00000000000000000000000000000000" }],
+	"ai": { "binding": "AI" },
+	"env": {
+		"local": {
+			"compatibility_date": "2026-12-06",
+			"vars": {
+				"BETTER_AUTH_URL": "http://127.0.0.1:8796",
+				"EMBEDDING_MODE": "fixture"
+			},
+			"d1_databases": [
+				{
+					"binding": "AUTH_DB",
+					"database_name": "learn-mcp-step-10-auth",
+					"database_id": "00000000-0000-0000-0000-000000000000"
+				}
+			],
+			"kv_namespaces": [{ "binding": "TENANT_SETTINGS", "id": "00000000000000000000000000000000" }]
+		}
+	},
+	"observability": {
+		"enabled": true,
+		"traces": {
+			"enabled": true,
+			"head_sampling_rate": 0.01
+		}
+	}
+}

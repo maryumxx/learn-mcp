@@ -1,0 +1,395 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-20",
+  "account_id": "2d513eefc551619e977c680293d0dca9",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "build": {
+    "command": "npm run build:widgets"
+  },
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.md"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      },
+      {
+        "name": "COMPANY_BILLING",
+        "class_name": "CompanyBilling"
+      },
+      {
+        "name": "STRIPE_DIRECTORY",
+        "class_name": "StripeDirectory"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "UserState"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "CompanyBilling",
+        "StripeDirectory"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "binding": "SALES_REPORT",
+      "name": "learn-mcp-step-20-sales-report",
+      "class_name": "GenerateSalesReport"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "ORDER_IMPORTS",
+        "queue": "learn-mcp-step-20-order-imports"
+      },
+      {
+        "binding": "SALES_EVENTS",
+        "queue": "learn-mcp-step-20-sales-events"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-20-sales-events",
+        "max_batch_size": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-20-sales-events-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-20-order-imports",
+        "max_batch_size": 1,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-20-order-imports-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-20-order-imports-dlq",
+        "max_batch_size": 1,
+        "max_retries": 10,
+        "retry_delay": 60
+      }
+    ]
+  },
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-20.maryumxx-mcp-bootcamp.workers.dev"
+  },
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-20-auth",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_SETTINGS",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "env": {
+    "local": {
+      "compatibility_date": "2026-12-06",
+      "workflows": [
+        {
+          "binding": "SALES_REPORT",
+          "name": "learn-mcp-step-20-sales-report-local",
+          "class_name": "GenerateSalesReport"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "ORDER_IMPORTS",
+            "queue": "learn-mcp-step-20-order-imports-local"
+          },
+          {
+            "binding": "SALES_EVENTS",
+            "queue": "learn-mcp-step-20-sales-events-local"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "learn-mcp-step-20-sales-events-local",
+            "max_batch_size": 5,
+            "max_retries": 3,
+            "dead_letter_queue": "learn-mcp-step-20-sales-events-local-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-20-order-imports-local",
+            "max_batch_size": 1,
+            "max_retries": 3,
+            "dead_letter_queue": "learn-mcp-step-20-order-imports-local-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-20-order-imports-local-dlq",
+            "max_batch_size": 1,
+            "max_retries": 10,
+            "retry_delay": 60
+          }
+        ]
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          },
+          {
+            "name": "COMPANY_BILLING",
+            "class_name": "CompanyBilling"
+          },
+          {
+            "name": "STRIPE_DIRECTORY",
+            "class_name": "StripeDirectory"
+          }
+        ]
+      },
+      "vars": {
+        "BETTER_AUTH_URL": "http://127.0.0.1:8806",
+        "EMBEDDING_MODE": "fixture"
+      },
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-20-auth",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "TENANT_SETTINGS",
+          "id": "00000000000000000000000000000000"
+        }
+      ]
+    },
+    "staging": {
+      "name": "learn-mcp-step-20-staging",
+      "workers_dev": true,
+      "vars": {
+        "BETTER_AUTH_URL": "https://learn-mcp-step-20-staging.maryumxx-mcp-bootcamp.workers.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-20-staging-auth",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "TENANT_SETTINGS",
+          "id": "00000000000000000000000000000000"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          },
+          {
+            "name": "COMPANY_BILLING",
+            "class_name": "CompanyBilling"
+          },
+          {
+            "name": "STRIPE_DIRECTORY",
+            "class_name": "StripeDirectory"
+          }
+        ]
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "00000000000000000000000000000000"
+        },
+        {
+          "binding": "ENTERPRISE_HYPERDRIVE",
+          "id": "00000000000000000000000000000000"
+        }
+      ],
+      "ai": {
+        "binding": "AI"
+      },
+      "workflows": [
+        {
+          "binding": "SALES_REPORT",
+          "name": "learn-mcp-step-20-staging-sales-report",
+          "class_name": "GenerateSalesReport"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "ORDER_IMPORTS",
+            "queue": "learn-mcp-step-20-staging-order-imports"
+          },
+          {
+            "binding": "SALES_EVENTS",
+            "queue": "learn-mcp-step-20-staging-sales-events"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "learn-mcp-step-20-staging-sales-events",
+            "max_batch_size": 5,
+            "max_retries": 3,
+            "dead_letter_queue": "learn-mcp-step-20-staging-sales-events-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-20-staging-order-imports",
+            "max_batch_size": 1,
+            "max_retries": 3,
+            "dead_letter_queue": "learn-mcp-step-20-staging-order-imports-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-20-staging-order-imports-dlq",
+            "max_batch_size": 1,
+            "max_retries": 10,
+            "retry_delay": 60
+          }
+        ]
+      },
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.01
+        }
+      }
+    },
+    "production": {
+      "name": "learn-mcp-step-20",
+      "workers_dev": false,
+      "vars": {
+        "BETTER_AUTH_URL": "https://learn-mcp-step-20.maryumxx-mcp-bootcamp.workers.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-20-auth",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "TENANT_SETTINGS",
+          "id": "00000000000000000000000000000000"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          },
+          {
+            "name": "COMPANY_BILLING",
+            "class_name": "CompanyBilling"
+          },
+          {
+            "name": "STRIPE_DIRECTORY",
+            "class_name": "StripeDirectory"
+          }
+        ]
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "00000000000000000000000000000000"
+        },
+        {
+          "binding": "ENTERPRISE_HYPERDRIVE",
+          "id": "00000000000000000000000000000000"
+        }
+      ],
+      "ai": {
+        "binding": "AI"
+      },
+      "workflows": [
+        {
+          "binding": "SALES_REPORT",
+          "name": "learn-mcp-step-20-sales-report",
+          "class_name": "GenerateSalesReport"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "ORDER_IMPORTS",
+            "queue": "learn-mcp-step-20-order-imports"
+          },
+          {
+            "binding": "SALES_EVENTS",
+            "queue": "learn-mcp-step-20-sales-events"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "learn-mcp-step-20-sales-events",
+            "max_batch_size": 5,
+            "max_retries": 3,
+            "dead_letter_queue": "learn-mcp-step-20-sales-events-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-20-order-imports",
+            "max_batch_size": 1,
+            "max_retries": 3,
+            "dead_letter_queue": "learn-mcp-step-20-order-imports-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-20-order-imports-dlq",
+            "max_batch_size": 1,
+            "max_retries": 10,
+            "retry_delay": 60
+          }
+        ]
+      },
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.01
+        }
+      }
+    }
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
+  }
+}

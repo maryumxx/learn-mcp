@@ -1,0 +1,5 @@
+# Copy to .dev.vars and generate a unique secret with at least 32 characters.
+BETTER_AUTH_SECRET=replace-with-your-own-random-secret
+BETTER_AUTH_URL=http://127.0.0.1:8793
+LOCAL_DATABASE_URL=postgresql://connector:replace-me@your-neon-dev-endpoint.example/stockroom?sslmode=verify-full
+LOCAL_ENTERPRISE_DATABASE_URL=postgresql://connector:replace-me@your-enterprise-neon-dev-endpoint.example/stockroom?sslmode=verify-full

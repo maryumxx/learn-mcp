@@ -1,0 +1,49 @@
+{
+  "name": "learn-mcp-step-15",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:widgets": "node scripts/build-widgets.ts",
+    "dev": "wrangler dev --ip 127.0.0.1 --port 8801 --env local",
+    "typecheck": "wrangler types && tsc && tsc -p tsconfig.widgets.json",
+    "test": "npm run build:widgets && vitest run",
+    "db:test-imports": "esbuild db/tests/imports.ts --bundle --packages=external --platform=node --format=esm --outfile=.wrangler/verify-imports.mjs && node .wrangler/verify-imports.mjs",
+    "db:test-reports": "esbuild db/tests/reports.ts --bundle --packages=external --platform=node --format=esm --outfile=.wrangler/verify-reports.mjs && node .wrangler/verify-reports.mjs",
+    "db:test-events": "esbuild db/tests/events.ts --bundle --packages=external --platform=node --format=esm --outfile=.wrangler/verify-events.mjs && node .wrangler/verify-events.mjs",
+    "eval:retrieval": "node scripts/eval-retrieval.ts",
+    "embed": "node --env-file-if-exists=.env scripts/embedding-fixtures.ts",
+    "deploy": "wrangler deploy",
+    "db:migrate": "node --env-file-if-exists=db/.env scripts/database.ts migrate",
+    "db:migrate-all": "node --env-file-if-exists=db/.env scripts/database.ts migrate-all",
+    "db:seed": "node --env-file-if-exists=db/.env scripts/database.ts seed",
+    "db:seed-enterprise": "node --env-file-if-exists=db/.env scripts/database.ts seed-enterprise",
+    "db:test-isolation": "node --env-file-if-exists=db/.env --env-file-if-exists=.dev.vars db/tests/isolation.ts",
+    "db:test-tenancy": "node --env-file-if-exists=db/.env --env-file-if-exists=.dev.vars db/tests/tier-isolation.ts"
+  },
+  "dependencies": {
+    "@better-auth/oauth-provider": "1.7.29",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@neondatabase/serverless": "1.2.2",
+    "agents": "0.34.1",
+    "better-auth": "1.7.29",
+    "pg": "8.23.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.2",
+    "@electric-sql/pglite": "0.3.15",
+    "@types/node": "24.12.0",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.170.0"
+  }
+}

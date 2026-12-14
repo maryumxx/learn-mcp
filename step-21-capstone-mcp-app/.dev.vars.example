@@ -1,0 +1,4 @@
+BETTER_AUTH_URL=http://127.0.0.1:8807
+BETTER_AUTH_SECRET=replace-with-your-own-random-secret
+CONFIRMATION_SECRET=replace-with-an-independent-random-secret
+LOCAL_DATABASE_URL=postgresql://connector:replace-me@your-neon-dev-endpoint.example/stockroom?sslmode=verify-full

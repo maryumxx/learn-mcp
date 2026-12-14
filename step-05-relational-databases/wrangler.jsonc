@@ -1,0 +1,38 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-05",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-06",
+	"workers_dev": true,
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-05.maryumxx-mcp-bootcamp.workers.dev"
+	},
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-05-auth",
+			"database_id": "784711c9-4603-44cc-9e3d-d7308b7470a1"
+		}
+	],
+	"env": {
+		"local": {
+			"vars": {
+				"BETTER_AUTH_URL": "http://127.0.0.1:8791"
+			},
+			"d1_databases": [
+				{
+					"binding": "AUTH_DB",
+					"database_name": "learn-mcp-step-05-auth",
+					"database_id": "00000000-0000-0000-0000-000000000000"
+				}
+			]
+		}
+	},
+	"observability": {
+		"enabled": true,
+		"traces": {
+			"enabled": true,
+			"head_sampling_rate": 0.01
+		}
+	}
+}

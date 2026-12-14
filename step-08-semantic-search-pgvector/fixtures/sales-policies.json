@@ -1,0 +1,12 @@
+{
+  "shared": {
+    "documentId": "sales-policy",
+    "title": "Distributor Sales Policy",
+    "content": "# Distributor Sales Policy\n1. The standard discount for new customers is up to 10 percent. Higher reductions need the sales lead's approval.\n2. Returns of unopened items are allowed within 30 days when the buyer has proof of purchase. Opened items require manager review.\n3. Credit invoices are due within 30 days. New customers prepay their first purchase.\n4. Standard delivery is three business days after dispatch. Confirm remote delivery dates before committing.\n5. Warranty replacements for defective products require the original receipt and a photo of the fault."
+  },
+  "enterprise": {
+    "documentId": "sales-policy",
+    "title": "Enterprise Sales Policy",
+    "content": "# Enterprise Sales Policy\n1. The maximum first-purchase discount is 5 percent, with larger deals referred to the contract owner.\n2. Return unopened inventory within 14 days with an authorization number. Opened packaging requires a written exception.\n3. Credit terms are 15 days after the invoice date. The finance team must approve extensions.\n4. Delivery is scheduled in an agreed two-hour window. Confirm dock availability before dispatch.\n5. Warranty claims require a defect report and original receipt before a replacement is released."
+  }
+}

@@ -1,0 +1,183 @@
+import { App } from "@modelcontextprotocol/ext-apps/app-with-deps";
+import { useState, type FormEvent } from "react";
+import { createRoot } from "react-dom/client";
+import type { createOutput, listOutput, orderInput, summaryOutput } from "../src/order-ui-data";
+import type { z } from "zod";
+
+const view = document.body.dataset.view;
+
+const app = new App({ name: "Stockroom " + view, version: "1.0.0" }, {}, { autoResize: true });
+const mount = document.getElementById("root");
+if (!mount) throw new Error("Widget root unavailable");
+const root = createRoot(mount);
+const pkr = new Intl.NumberFormat(undefined, { style: "currency", currency: "PKR" });
+let toolArguments: Record<string, unknown> = {};
+
+type ToolResult = Awaited<ReturnType<App["callServerTool"]>>;
+type OrdersData = z.infer<typeof listOutput>;
+type SalesData = z.infer<typeof summaryOutput>;
+type SavedOrder = z.infer<typeof createOutput>;
+
+function ordersData(value: unknown): value is OrdersData {
+  return typeof value === "object" && value !== null && "orders" in value && Array.isArray(value.orders)
+    && "nextCursor" in value && (value.nextCursor === null || typeof value.nextCursor === "string");
+}
+
+function salesData(value: unknown): value is SalesData {
+  return typeof value === "object" && value !== null && "rows" in value && Array.isArray(value.rows)
+    && "groupBy" in value && (value.groupBy === "customer" || value.groupBy === "month" || value.groupBy === "product");
+}
+
+function errorText(result: ToolResult) {
+  const content = result.content?.find(part => part.type === "text");
+  return content?.type === "text" ? content.text.split("\n")[0] : "Stockroom could not complete the request.";
+}
+
+function Orders({ initial }: { initial: OrdersData }) {
+  const [data, setData] = useState(initial);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function next() {
+    if (!data.nextCursor || loading) return;
+    setLoading(true);
+    setError("");
+    try {
+      const result = await app.callServerTool({ name: "list_orders", arguments: { ...toolArguments, cursor: data.nextCursor } });
+      if (result.isError) throw new Error(errorText(result));
+      if (!ordersData(result.structuredContent)) throw new Error("Order data is unavailable.");
+      setData(result.structuredContent);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Could not load the next page.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return <section aria-labelledby="orders-title">
+    <header><h1 id="orders-title">Orders</h1><span className="label">{data.orders.length} shown</span></header>
+    {data.orders.length > 0 ? <div className="table-wrap"><table>
+      <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Units</th><th scope="col">Revenue</th></tr></thead>
+      <tbody>{data.orders.map(order => <tr key={order.orderId}>
+        <th scope="row">{order.orderId}</th><td>{order.soldOn}</td><td>{order.customer}</td><td>{order.units}</td><td>{pkr.format(Number(order.revenue))}</td>
+      </tr>)}</tbody>
+    </table></div> : <p className="muted">No matching orders.</p>}
+    <div className="actions">
+      {data.nextCursor && <button type="button" disabled={loading} onClick={() => void next()}>{loading ? "Loading…" : "Next page"}</button>}
+      {error && <p role="alert">{error}</p>}
+    </div>
+  </section>;
+}
+
+function Sales({ payload }: { payload: SalesData }) {
+  const data = payload.rows.flatMap(row => {
+    const label = row[payload.groupBy];
+    const value = Number(row.revenue);
+    return typeof label === "string" && Number.isFinite(value) && value >= 0 ? [{ label, value }] : [];
+  });
+  const max = Math.max(1, ...data.map(row => row.value));
+  return <section aria-labelledby="sales-title">
+    <header><h1 id="sales-title">Revenue by {payload.groupBy}</h1><span className="label">PKR</span></header>
+    {data.length ? <ol className="series" aria-label="Revenue by category">{data.map(({ label, value }, index) => (
+      <li key={`${label}-${index}`}>
+        <span className="bucket">{label}</span>
+        <span className="track" aria-hidden="true"><span className="bar" style={{ width: `${100 * value / max}%` }} /></span>
+        <strong>{pkr.format(value)}</strong>
+      </li>
+    ))}</ol> : <p className="muted">No sales in this period.</p>}
+  </section>;
+}
+
+type Item = { key: string; productId: string; quantity: string };
+function emptyItem(): Item {
+  return { key: crypto.randomUUID(), productId: "", quantity: "1" };
+}
+
+function OrderForm({ ready }: { ready: boolean }) {
+  const [items, setItems] = useState<Item[]>(() => [emptyItem()]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState<SavedOrder | null>(null);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving || !ready) return;
+    const form = new FormData(event.currentTarget);
+    const input: z.input<typeof orderInput> = {
+      customerId: String(form.get("customerId") ?? "").trim(), soldOn: String(form.get("soldOn") ?? ""),
+      reference: String(form.get("reference") ?? "").trim(),
+      items: items.map(({ productId, quantity }) => ({ productId: productId.trim(), quantity: Number(quantity) })),
+    };
+    if (!input.customerId || !input.soldOn || !input.reference || input.items.some(item => !item.productId || !Number.isInteger(item.quantity))) {
+      setError("Check the customer ID, date, reference, product IDs, and quantities.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      const result = await app.callServerTool({ name: "create_order", arguments: input });
+      if (result.isError) throw new Error(errorText(result));
+      const receipt = result.structuredContent as SavedOrder | undefined;
+      if (!receipt?.order?.orderId) throw new Error("The order receipt was unavailable. Use the same reference to retry.");
+      setSaved(receipt);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Could not save the order. Retry with the same reference.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function updateItem(key: string, field: "productId" | "quantity", value: string) {
+    setItems(existing => existing.map(item => item.key === key ? { ...item, [field]: value } : item));
+  }
+
+  return <section aria-labelledby="form-title">
+    <header><h1 id="form-title">New order</h1></header>
+    {saved ? <div role="status"><h2>{saved.reused ? "Already saved" : "Order saved"}</h2>
+      <p>{saved.order.orderId} · {pkr.format(Number(saved.order.revenue))}</p>
+    </div> : <form onSubmit={event => void submit(event)}>
+      <fieldset disabled={saving || !ready}>
+        <div className="order-fields">
+          <label>Customer ID<input name="customerId" required maxLength={80} placeholder="C001" /></label>
+          <label>Sale date<input name="soldOn" type="date" required /></label>
+          <label>Order reference<input name="reference" required maxLength={80} /></label>
+        </div>
+        <h2>Items</h2>
+        {items.map((item, index) => <div className="line-fields" key={item.key}>
+          <label>Product ID<input aria-label={`Product ${index + 1} ID`} required maxLength={80} placeholder="P001" value={item.productId} onChange={event => updateItem(item.key, "productId", event.target.value)} /></label>
+          <label>Quantity<input aria-label={`Product ${index + 1} quantity`} type="number" min={1} max={10000} required value={item.quantity} onChange={event => updateItem(item.key, "quantity", event.target.value)} /></label>
+          {items.length > 1 && <button type="button" className="secondary" aria-label={`Remove item ${index + 1}`} onClick={() => setItems(current => current.filter(line => line.key !== item.key))}>Remove</button>}
+        </div>)}
+        <div className="actions">
+          <button type="button" className="secondary" disabled={items.length >= 30} onClick={() => setItems(current => [...current, emptyItem()])}>Add item</button>
+          <button type="submit">{saving ? "Saving…" : "Save order"}</button>
+        </div>
+      </fieldset>
+      {error && <p role="alert">{error}</p>}
+    </form>}
+  </section>;
+}
+
+function updateTheme() {
+  document.documentElement.dataset.theme = app.getHostContext()?.theme ?? "system";
+}
+
+app.ontoolinput = event => { toolArguments = event.arguments ?? {}; };
+app.ontoolresult = result => {
+  if (result.isError) { root.render(<p role="alert">{errorText(result)}</p>); return; }
+  const payload = result.structuredContent;
+  if (view === "orders") {
+    if (ordersData(payload)) root.render(<Orders initial={payload} />);
+    else root.render(<p role="alert">Order data is unavailable.</p>);
+  } else if (view === "sales") {
+    if (salesData(payload)) root.render(<Sales payload={payload} />);
+    else root.render(<p role="alert">Sales data is unavailable.</p>);
+  }
+};
+app.onhostcontextchanged = updateTheme;
+
+root.render(view === "form" ? <OrderForm ready={false} /> : <p className="muted" role="status">Loading from Stockroom…</p>);
+app.connect().then(() => {
+  updateTheme();
+  if (view === "form") root.render(<OrderForm ready />);
+}).catch(() => root.render(<p role="alert">The Stockroom widget could not reach its host.</p>));

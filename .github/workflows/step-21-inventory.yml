@@ -1,0 +1,89 @@
+name: Step 21 Stockroom Inventory
+
+on:
+  push:
+    paths: [step-21-capstone-mcp-app/**, .github/workflows/step-21-inventory.yml]
+  pull_request:
+    paths: [step-21-capstone-mcp-app/**, .github/workflows/step-21-inventory.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stockroom-inventory-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: step-21-capstone-mcp-app
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: sh scripts/check-architecture.sh
+      - run: npm run release:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run db:test
+      - run: npm run evals
+
+  staging:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.STOCKROOM_ENABLE_INVENTORY_RELEASES == 'true'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: inventory-staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run deploy:staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          STOCKROOM_PUBLIC_ORIGIN: ${{ vars.STOCKROOM_PUBLIC_ORIGIN }}
+          STOCKROOM_AUTH_D1_ID: ${{ vars.STOCKROOM_AUTH_D1_ID }}
+          STOCKROOM_SHARED_HYPERDRIVE_ID: ${{ vars.STOCKROOM_SHARED_HYPERDRIVE_ID }}
+      - run: npm run evals -- --live
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STOCKROOM_EVAL_URL: ${{ vars.STOCKROOM_EVAL_URL }}
+          STOCKROOM_EVAL_MODEL: ${{ vars.STOCKROOM_EVAL_MODEL }}
+          STOCKROOM_EVAL_MIN_RATE: ${{ vars.STOCKROOM_EVAL_MIN_RATE || '0.90' }}
+          STOCKROOM_EVAL_TOKEN: ${{ secrets.STOCKROOM_EVAL_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inventory-claude-eval-results
+          path: step-21-capstone-mcp-app/evals/CLAUDE-API-RESULTS.md
+          if-no-files-found: ignore
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: inventory-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run deploy:production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          STOCKROOM_PUBLIC_ORIGIN: ${{ vars.STOCKROOM_PUBLIC_ORIGIN }}
+          STOCKROOM_AUTH_D1_ID: ${{ vars.STOCKROOM_AUTH_D1_ID }}
+          STOCKROOM_SHARED_HYPERDRIVE_ID: ${{ vars.STOCKROOM_SHARED_HYPERDRIVE_ID }}

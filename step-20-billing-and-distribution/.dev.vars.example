@@ -1,0 +1,11 @@
+# Copy to .dev.vars and generate a unique secret with at least 32 characters.
+BETTER_AUTH_SECRET=replace-with-your-own-random-secret
+CONFIRMATION_SECRET=replace-with-an-independent-random-secret
+# Optional test-mode billing. Use Stripe test prices for USD 19.00 and USD 49.00 per month.
+STRIPE_TEST_KEY=sk_test_replace
+STRIPE_WEBHOOK_SECRET=whsec_replace
+STRIPE_TEAM_PRICE=price_replace
+STRIPE_SCALE_PRICE=price_replace
+BETTER_AUTH_URL=http://127.0.0.1:8806
+LOCAL_DATABASE_URL=postgresql://connector:replace-me@your-neon-dev-endpoint.example/stockroom?sslmode=verify-full
+LOCAL_ENTERPRISE_DATABASE_URL=postgresql://connector:replace-me@your-enterprise-neon-dev-endpoint.example/stockroom?sslmode=verify-full

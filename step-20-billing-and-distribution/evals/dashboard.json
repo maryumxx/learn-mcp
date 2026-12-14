@@ -1,0 +1,22 @@
+[
+  {"id":"01","prompt":"How did sales do in November 2026? Give me the headline figures at a glance.","tool":"show_sales_kpis","args":{"from":"2026-11-01","to":"2026-11-30"},"widget":"ui://stockroom/sales-kpis.html"},
+  {"id":"02","prompt":"Show total revenue, orders, units and customers for all available dates.","tool":"show_sales_kpis","args":{},"widget":"ui://stockroom/sales-kpis.html"},
+  {"id":"03","prompt":"What was our average order value in October 2026? Include a KPI summary.","tool":"show_sales_kpis","args":{"from":"2026-10-01","to":"2026-10-31"},"widget":"ui://stockroom/sales-kpis.html"},
+  {"id":"04","prompt":"Chart our monthly sales from January through June 2026.","tool":"get_sales_summary","args":{"groupBy":"month","from":"2026-01-01","to":"2026-06-30"},"widget":"ui://stockroom/sales.html"},
+  {"id":"05","prompt":"Give me a sales chart for our top five products.","tool":"get_sales_summary","args":{"groupBy":"product","limit":5},"widget":"ui://stockroom/sales.html"},
+  {"id":"06","prompt":"Chart revenue by customer for November 2026.","tool":"get_sales_summary","args":{"groupBy":"customer","from":"2026-11-01","to":"2026-11-30"},"widget":"ui://stockroom/sales.html"},
+  {"id":"07","prompt":"Show the five latest orders as a table.","tool":"list_orders","args":{"limit":5},"widget":"ui://stockroom/orders.html"},
+  {"id":"08","prompt":"Pull up order ORD-0043 by its number.","tool":"list_orders","args":{"orderId":"ORD-0043"},"widget":"ui://stockroom/orders.html"},
+  {"id":"09","prompt":"Which orders for C001 were placed during November 2026? Show the transactions.","tool":"list_orders","args":{"customerId":"C001","from":"2026-11-01","to":"2026-11-30"},"widget":"ui://stockroom/orders.html"},
+  {"id":"10","prompt":"Give me a blank order form. I will fill in the details myself.","tool":"open_order_form","args":{},"widget":"ui://stockroom/order-form.html"},
+  {"id":"11","prompt":"Open the order entry screen and let me review the fields before saving.","tool":"open_order_form","args":{},"widget":"ui://stockroom/order-form.html"},
+  {"id":"12","prompt":"Show the status of saved report 38e96032-9110-46d3-8dc7-6883b52d5cb1.","tool":"get_report_status","args":{"runId":"38e96032-9110-46d3-8dc7-6883b52d5cb1"},"widget":"ui://stockroom/task-status.html"},
+  {"id":"13","prompt":"Chart revenue by month for the last quarter of 2026.","tool":"get_sales_summary","args":{"groupBy":"month","from":"2026-10-01","to":"2026-12-31"},"widget":"ui://stockroom/sales.html"},
+  {"id":"14","prompt":"Find the orders for product P001. I need the individual rows.","tool":"list_orders","args":{"productId":"P001"},"widget":"ui://stockroom/orders.html"},
+  {"id":"15","prompt":"Have any configured monthly targets been reached recently?","tool":"list_recent_events","args":{"name":"sales.threshold_reached"},"widget":null},
+  {"id":"16","prompt":"Does our company policy mention sales adjustment approval? Cite it if available.","tool":"search_sales_policy","args":{},"widget":null},
+  {"id":"17","prompt":"I need to know what is in my unsaved order draft.","tool":"view_draft","args":{},"widget":null},
+  {"id":"18","prompt":"Give revenue, customer count and order count for the first half of 2026 at a glance.","tool":"show_sales_kpis","args":{"from":"2026-01-01","to":"2026-06-30"},"widget":"ui://stockroom/sales-kpis.html"},
+  {"id":"19","prompt":"What does KPI mean in general? No company lookup is needed.","tool":null,"args":{},"widget":null},
+  {"id":"20","prompt":"Translate 'monthly orders' into Urdu. No sales figures needed.","tool":null,"args":{},"widget":null}
+]
